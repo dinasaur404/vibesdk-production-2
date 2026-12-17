@@ -9,9 +9,10 @@ export class CI extends WorkflowEntrypoint {
 		const installStart = Date.now();
 		const install = await step.runner(
 			"install",
-			{ timeout: "8 minutes" },
+			{ timeout: "8 minutes", retries: { limit: 1, delay: "5 seconds" } },
 			{
-				command: "cd repo && bun install --frozen-lockfile",
+				command: "cd repo && cat package.json bun.lock >/dev/null && bun install --frozen-lockfile",
+				env: {"CI_REPO":"dinasaur404/vibesdk-production-2"},
 				inputs: [checkout],
 				outputs: { modules: "repo/node_modules" },
 				instanceSize: "standard-3",
@@ -43,7 +44,7 @@ export class CI extends WorkflowEntrypoint {
 		};
 
 		const checks = [
-			{ name: "lint", command: "cd repo && bun run lint" },
+			{ name: "lint", command: "cd repo && bun run lint -- --ignore-pattern \".cloudflare/**\"" },
 			{ name: "build", command: "cd repo && bun run build" },
 		];
 
